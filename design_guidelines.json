@@ -1,0 +1,79 @@
+{
+  "project_name": "WellBot – AI-Powered Medical Guidance Chatbot",
+  "tagline": "Medical Guidance. Human Care.",
+  "theme_strategy": "Smart Dual Mode (Light Alabaster default for clinical warmth, Dark Sapphire for night shift/accessibility). System remembers preference via localStorage.",
+  "palette": {
+    "scooter": {
+      "hex": "#22B8CF",
+      "rgb": "rgb(34, 184, 207)",
+      "usage": "Kinetic triggers, active tab indicators, audio wave pulses, high-priority interactive accents"
+    },
+    "alabaster": {
+      "hex": "#F8F9FA",
+      "dark_variant": "#0F172A",
+      "usage": "Primary light canvas background, crisp card fill, clean clinical space"
+    },
+    "heather": {
+      "hex": "#94A3B8",
+      "usage": "Muted labels, secondary text, border strokes, inactive icons"
+    },
+    "blue_lagoon": {
+      "hex": "#0F766E",
+      "usage": "Primary brand color, assistant avatar accents, trusted medical action buttons, pill badges"
+    },
+    "sapphire": {
+      "hex": "#0F2C59",
+      "dark_bg": "#0B192C",
+      "usage": "Main dark mode background, primary dark text headings, heavy authoritative headers, high-contrast containers"
+    }
+  },
+  "typography": {
+    "heading_font": "Plus Jakarta Sans, sans-serif",
+    "body_font": "Manrope, sans-serif",
+    "mono_font": "Geist Mono, monospace",
+    "scale": {
+      "hero_h1": "text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight",
+      "section_h2": "text-2xl sm:text-3xl font-bold tracking-tight",
+      "card_h3": "text-lg sm:text-xl font-semibold",
+      "body": "text-sm sm:text-base leading-relaxed",
+      "caption": "text-xs font-medium uppercase tracking-wider text-muted-foreground"
+    }
+  },
+  "layout_strategy": {
+    "mode": "Bento Grid & Multi-Column Hybrid",
+    "sidebar": "Collapsible persistent navigation (Width: 280px expanded, 72px collapsed) with search input, chat history groups (Today, Yesterday, 7 Days), new chat button, and safety status badge",
+    "header": "Fixed top bar with glassmorphism (backdrop-blur-md bg-background/80), showing AI Model Status (Live / Demo Fallback Mode indicator), Emergency Quick Action, Language Switcher (EN, ES, FR, DE, ZH), Theme Toggle, User Profile Avatar",
+    "chat_workspace": "Center-stage conversational view with quick symptom prompt pills, emergency warning alert banner, smooth stream bubble layout, file attachment pre-flight card, voice dictation visualizer, and action toolbars (Copy, Speak, Feedback, Share)",
+    "bento_dashboard": "Interactive quick-triage cards (Symptom Checker, Emergency Hotline 911/112, Medication Safety, Lab Summary Reader, Virtual Nurse Desk)"
+  },
+  "component_guidelines": {
+    "buttons": "Pill-shaped or rounded-xl with subtle inner stroke and smooth transform-scale on active click. Use data-testid on all actions.",
+    "cards": "Border with border-slate-200/80 dark:border-slate-800, backdrop-blur-sm, subtle ambient shadow shadow-sm hover:shadow-md transition-all duration-200",
+    "badges": "Rounded-full px-3 py-1 text-xs font-semibold inline-flex items-center gap-1.5",
+    "chat_bubbles": {
+      "user": "bg-gradient-to-br from-[#0F766E] to-[#0F2C59] text-white rounded-2xl rounded-tr-xs p-4 shadow-sm ml-auto max-w-[80%]",
+      "assistant": "bg-white dark:bg-[#1E293B] text-slate-900 dark:text-slate-100 border border-slate-200/80 dark:border-slate-700/60 rounded-2xl rounded-tl-xs p-5 shadow-sm mr-auto max-w-[85%]"
+    },
+    "emergency_banner": "bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-rose-900 dark:text-rose-200 rounded-xl p-4 flex items-center justify-between shadow-sm my-3 font-medium"
+  },
+  "image_urls": {
+    "doctor_avatar": "https://images.pexels.com/photos/6749778/pexels-photo-6749778.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "nurse_writing": "https://images.pexels.com/photos/5207106/pexels-photo-5207106.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"
+  },
+  "instructions_to_main_agent": [
+    "Ensure every interactive element (buttons, inputs, language selectors, voice record triggers, theme toggles, chat items, delete/rename buttons) includes a data-testid attribute in kebab-case.",
+    "Ensure the application strictly handles medical non-clinical safety disclaimers (e.g. 'WellBot provides information, not diagnosis. Consult a physician for urgent symptoms.').",
+    "Label demo/fallback AI responses explicitly when OpenAI credentials are not detected or backend responds in fallback mode.",
+    "Support full file attachment previews (e.g. image thumbnails, PDF badge previews) with file type validation.",
+    "Ensure collapsible sidebar state persists smoothly across views and responsive viewports.",
+    "Integrate speech synthesis (text-to-speech) and Web Speech API recognition where available with graceful fallback UI.",
+    "Build clean landing page for unauthenticated users featuring Bento grid overview, trust badge ribbon, emergency protocol preview, and login/register modal/page."
+  ],
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "Do NOT use generic centered text alignment globally.",
+    "Use exact color palette tokens: Scooter (#22B8CF), Alabaster (#F8F9FA), Heather (#94A3B8), Blue Lagoon (#0F766E), Sapphire (#0F2C59).",
+    "Apply micro-interactions and transitions to all clickable items.",
+    "Ensure dark mode toggles update root html class and persist to localStorage.",
+    "Ensure APCA / WCAG AA contrast compliance for all medical advice text readability."
+  ]
+}
