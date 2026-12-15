@@ -10,7 +10,7 @@ from backend.models.chat import Attachment
 
 from backend.ai import live_response
 from backend.auth import get_user, new_id
-from backend.db import db
+from backend.db import db, get_database
 from backend.medical import REFUSAL, classify_message, fallback_response
 from backend.models.chat import (
     ChatResponse,
@@ -24,7 +24,8 @@ from backend.routers.conversations import as_conversation, owned_conversation
 router = APIRouter(tags=["chat"])
 MAX_FILE_SIZE = 8 * 1024 * 1024
 ALLOWED_TYPES = {"application/pdf", "image/jpeg", "image/png", "image/webp"}
-fs = AsyncIOMotorGridFSBucket(db)
+def get_fs():
+    return AsyncIOMotorGridFSBucket(get_database())
 
 @router.post("/chat/attachments", response_model=Attachment)
 async def upload_attachment(
@@ -32,6 +33,7 @@ async def upload_attachment(
     file: UploadFile = File(...),
     user: dict = Depends(get_user)
 ):
+    fs = get_fs()
     await owned_conversation(conversation_id, user["id"])
 
     if file.content_type not in ALLOWED_TYPES:
@@ -69,6 +71,7 @@ async def get_attachment(
     attachment_id: str,
     user: dict = Depends(get_user)
 ):
+    fs=get_fs()
     cursor = fs.find({
         "metadata.attachment_id": attachment_id,
         "metadata.user_id": user["id"]
@@ -118,6 +121,7 @@ async def respond(
     input: SendMessageRequest,
     user: dict = Depends(get_user)
 ):
+    fs=get_fs()
     # Retrieve the user's conversation
     doc = await owned_conversation(
         input.conversation_id,

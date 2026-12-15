@@ -1,35 +1,39 @@
-import asyncio
-from contextlib import asynccontextmanager, suppress
-from backend.routers import auth, chat, conversations
-from fastapi import FastAPI, APIRouter
-from dotenv import load_dotenv
-from starlette.middleware.cors import CORSMiddleware
-import os
+
 import logging
+import os
+from contextlib import asynccontextmanager
 from pathlib import Path
 
+from dotenv import load_dotenv
+from fastapi import FastAPI, APIRouter
+from starlette.middleware.cors import CORSMiddleware
 
 ROOT_DIR = Path(__file__).parent
-load_dotenv(ROOT_DIR / '.env')
+load_dotenv(ROOT_DIR / ".env")
 
-# MongoDB connection
-from backend.db import client, db, ensure_indexes
+from backend.db import init_database, ensure_indexes, close_database
 
-# Startup runs before the yield, shutdown after it. Add your own setup/teardown here.
+from backend.routers import auth, chat, conversations, users
+
+logger = logging.getLogger(__name__)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    app.state.index_task = asyncio.create_task(ensure_indexes())  # background: a big index build must not block boot
-    yield
-    app.state.index_task.cancel()  # stop a build still running before its client closes
-    with suppress(asyncio.CancelledError):
-        await app.state.index_task
-    client.close()
+    try:
+        await init_database()
+        await ensure_indexes()
+
+        logger.info("WellBot database initialized successfully")
+
+        yield
+
+    finally:
+        await close_database()
 
 
-# Create the main app without a prefix
 app = FastAPI(lifespan=lifespan)
 
-# Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
 
@@ -37,27 +41,26 @@ api_router = APIRouter(prefix="/api")
 async def root():
     return {"message": "WellBot API online", "service": "wellbot"}
 
-from backend.routers import users
 
 api_router.include_router(auth.router)
 api_router.include_router(conversations.router)
 api_router.include_router(chat.router)
 api_router.include_router(users.router)
 
+
 app.add_middleware(
     CORSMiddleware,
+    allow_origins=[
+        origin.strip()
+        for origin in os.environ.get(
+            "CORS_ORIGINS",
+            "https://wellbot-usoy.vercel.app"
+        ).split(",")
+        if origin.strip()
+    ],
     allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
-
-# Keep this include last: every application route is mounted under /api.
 app.include_router(api_router)
