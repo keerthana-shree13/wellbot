@@ -79,11 +79,15 @@ Current user question:
             )
         )
 
-    for attempt in range(2):
+    
+    for attempt in range(3):
         try:
             response = await asyncio.wait_for(
                 client.aio.models.generate_content(
-                    model=os.environ.get("GEMINI_MODEL", "gemini-3.8-flash"),
+                    model=os.environ.get(
+                        "GEMINI_MODEL",
+                        "gemini-3.8-flash"
+                    ),
                     contents=request_parts,
                     config=types.GenerateContentConfig(
                         system_instruction=(
@@ -100,31 +104,30 @@ Current user question:
                         max_output_tokens=900,
                     ),
                 ),
-                timeout=20,
+                timeout=60,
             )
 
             result = response.text
             return result.strip() if result else None
 
         except asyncio.TimeoutError:
-            print(f"Gemini request timed out (attempt {attempt + 1}/2).")
-
-            if attempt == 0:
-                await asyncio.sleep(1)
-                continue
-
-            return None
+            print(f"Gemini request timed out (attempt {attempt + 1}/3).")
 
         except Exception as e:
             error = str(e)
-            print(f"Gemini API error (attempt {attempt + 1}/2):", error)
+            print(f"Gemini API error (attempt {attempt + 1}/3):", error)
 
-            temporary_error = "503" in error or "429" in error
+            temporary_error = any(
+                code in error for code in ("503", "429", "500", "502")
+            )
 
-            if temporary_error and attempt == 0:
-                await asyncio.sleep(1)
-                continue
+            if not temporary_error:
+                return None
 
-            return None
+        if attempt < 2:
+            await asyncio.sleep(2 ** (attempt + 1))
+
+    return None
+
 
     return None
