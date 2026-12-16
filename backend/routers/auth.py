@@ -11,7 +11,15 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 def set_session(response: Response, user_id: str) -> None:
-    response.set_cookie(SESSION_COOKIE, create_access_token(user_id), httponly=True, samesite="lax", max_age=604800)
+    response.set_cookie(
+        key=SESSION_COOKIE,
+        value=create_access_token(user_id),
+        httponly=True,
+        secure=True,
+        samesite="none",
+        max_age=604800,
+        path="/",
+    )
 
 
 @router.post("/register", response_model=AuthResponse)
