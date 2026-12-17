@@ -1,6 +1,7 @@
 
 import os
 import asyncio
+import time
 from google import genai
 from google.genai import types
 
@@ -81,6 +82,7 @@ Current user question:
 
     
     for attempt in range(3):
+        start_time = time.perf_counter()
         try:
             response = await asyncio.wait_for(
                 client.aio.models.generate_content(
@@ -101,13 +103,15 @@ Current user question:
                             "switch again."
                         ),
                         temperature=0.4,
-                        max_output_tokens=900,
+                        max_output_tokens=500,
                     ),
                 ),
-                timeout=60,
+                timeout=30,
             )
 
             result = response.text
+            elapsed = time.perf_counter() - start_time
+            print(f"Gemini response time: {elapsed:.2f} seconds")
             return result.strip() if result else None
 
         except asyncio.TimeoutError:
