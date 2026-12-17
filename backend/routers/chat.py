@@ -206,6 +206,8 @@ async def respond(
             input.language,
             attachments=ai_attachments
         )
+        print("Gemini response length:", len(assistant_text or ""))
+        print("Gemini response preview:", repr(assistant_text))
 
         if assistant_text:
             mode = "live"
